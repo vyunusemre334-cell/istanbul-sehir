@@ -1,0 +1,36 @@
+name: Build APK from ZIP
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu İndir
+        uses: actions/checkout@v4
+
+      - name: ZIP Dosyasını Aç
+        run: |
+          unzip -o "*.zip"
+          chmod +x ISTANBUL-CITY-Part8/scripts/build-android.sh || true
+
+      - name: Java 17 Kur
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: APK Derle
+        working-directory: ./ISTANBUL-CITY-Part8
+        run: |
+          chmod +x gradlew || true
+          gradle assembleDebug || ./gradlew assembleDebug
+
+      - name: APK Yükle (İndirmeye Hazır)
+        uses: actions/upload-artifact@v4
+        with:
+          name: istanbul-city-apk
+          path: ISTANBUL-CITY-Part8/app/build/outputs/apk/debug/*.apk
